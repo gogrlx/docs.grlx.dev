@@ -7,6 +7,8 @@ Cohorts let you organize sprouts into named groups for targeting with `cook`, `c
 
 ## Cohort Types
 
+Define cohorts in the farmer configuration under `cohorts`.
+
 ### Static
 
 A fixed list of sprout names:
@@ -24,9 +26,12 @@ Membership is determined by matching a sprout property at evaluation time:
 ```toml
 [cohorts.linux-hosts]
 type = "dynamic"
-match_prop = "os"
-match_value = "linux"
+[cohorts.linux-hosts.match]
+prop_name = "os"
+prop_value = "linux"
 ```
+
+The match rule belongs in a nested `match` table, with `prop_name` and `prop_value` fields.
 
 Dynamic cohorts automatically include any sprout whose property matches the condition. Use `grlx cohorts refresh` to re-evaluate membership against currently connected sprouts.
 
@@ -35,11 +40,24 @@ Dynamic cohorts automatically include any sprout whose property matches the cond
 Combine other cohorts with boolean logic:
 
 ```toml
+[cohorts.production]
+type = "static"
+members = ["web-01", "web-02"]
+
+[cohorts.linux-hosts]
+type = "dynamic"
+[cohorts.linux-hosts.match]
+prop_name = "os"
+prop_value = "linux"
+
 [cohorts.prod-linux]
 type = "compound"
+[cohorts.prod-linux.compound]
 operator = "AND"
 operands = ["production", "linux-hosts"]
 ```
+
+The operator and operands belong in a nested `compound` table. Each operand must name an existing cohort; the example above defines both referenced cohorts.
 
 Supported operators:
 
